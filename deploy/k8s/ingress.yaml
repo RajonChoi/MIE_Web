@@ -1,0 +1,32 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: webapp-ingress
+  namespace: webapp
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: webapp.example.com
+      http:
+        paths:
+          - path: /portal
+            pathType: Prefix
+            backend:
+              service:
+                name: portal
+                port:
+                  number: 80
+          - path: /cmdb
+            pathType: Prefix
+            backend:
+              service:
+                name: cmdb
+                port:
+                  number: 80
+          - path: /graph-agents
+            pathType: Prefix
+            backend:
+              service:
+                name: graph-agents
+                port:
+                  number: 80

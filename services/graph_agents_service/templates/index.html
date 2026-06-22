@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Graph Agents</title>
+  <style>
+    :root {
+      --bg: #071019;
+      --panel: rgba(10, 18, 28, 0.92);
+      --panel-strong: rgba(7, 14, 22, 0.96);
+      --line: rgba(98, 195, 255, 0.18);
+      --line-strong: rgba(98, 195, 255, 0.34);
+      --text: #eef6ff;
+      --muted: #9db0c5;
+      --accent: #62c3ff;
+      --accent-2: #7cf2c7;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top, rgba(98, 195, 255, 0.14), transparent 34%),
+        linear-gradient(180deg, #04080d, var(--bg));
+    }
+
+    .page {
+      width: min(100% - 32px, 1120px);
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .hero, .panel {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero {
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+    }
+
+    h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(32px, 5vw, 64px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .hero p, .card p, .log {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .panel {
+      padding: 22px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-strong);
+      padding: 18px;
+    }
+
+    label, strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent-2);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    input, textarea, button {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(4, 10, 16, 0.96);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(98, 195, 255, 0.22), rgba(124, 242, 199, 0.18));
+      border-color: var(--line-strong);
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .status {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(7, 14, 22, 0.92);
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="page">
+    <section class="hero">
+      <div class="eyebrow">LangGraph Runtime Surface</div>
+      <h1>Graph Agents API For Multi-Step Agent Workflows.</h1>
+      <p>Use this service as the API boundary for LangGraph-driven agents. The current implementation is a clean stub so we can wire real graph execution in without reworking the route and deployment contracts later.</p>
+    </section>
+
+    <section class="panel">
+      <div class="grid">
+        <article class="card">
+          <label for="agent">Agent Name</label>
+          <input id="agent" v-model="agent" placeholder="default">
+
+          <label for="message" style="margin-top: 14px;">Request Message</label>
+          <textarea id="message" v-model="message" placeholder="Summarize asset health for production systems"></textarea>
+
+          <button type="button" @click="invokeAgent">Invoke Graph Agent</button>
+
+          <div class="status" v-if="response">
+            <strong>Status</strong>
+            <div class="log">[[ response.status ]]</div>
+            <strong style="margin-top: 12px;">Output</strong>
+            <div class="log">[[ response.output ]]</div>
+          </div>
+        </article>
+
+        <article class="card">
+          <strong>Execution Plan</strong>
+          <ul>
+            <li v-for="step in plan" :key="step">[[ step ]]</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.__GRAPH_AGENTS_CONFIG__ = {
+      basePath: {{ base_path | tojson }}
+    };
+  </script>
+  <script src="{{ base_path }}/static/vendor/vue/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      delimiters: ["[[", "]]"],
+      data() {
+        return {
+          agent: "default",
+          message: "Summarize current graph agent capabilities",
+          response: null,
+          plan: [
+            "Receive API request",
+            "Load LangGraph agent definition",
+            "Build graph state from request message",
+            "Execute graph workflow",
+            "Return structured response payload"
+          ]
+        };
+      },
+      methods: {
+        async invokeAgent() {
+          const response = await fetch(`${window.__GRAPH_AGENTS_CONFIG__.basePath}/api/agents/invoke`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              agent: this.agent,
+              message: this.message
+            })
+          });
+          const payload = await response.json();
+          this.response = payload;
+          this.plan = payload.plan || [];
+        }
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>

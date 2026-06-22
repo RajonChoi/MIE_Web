@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cmdb
+  namespace: webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cmdb
+  template:
+    metadata:
+      labels:
+        app: cmdb
+    spec:
+      containers:
+        - name: cmdb
+          image: your-registry/webapp-cmdb:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8102
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8102
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8102
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

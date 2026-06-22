@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMDB Search</title>
+  <style>
+    :root {
+      --bg: #06100d;
+      --bg-2: #0b1512;
+      --panel: rgba(9, 17, 14, 0.92);
+      --panel-strong: rgba(6, 12, 10, 0.98);
+      --line: rgba(93, 240, 170, 0.16);
+      --line-strong: rgba(93, 240, 170, 0.28);
+      --text: #e8fff4;
+      --muted: #8eb8a7;
+      --accent: #5df0aa;
+      --accent-soft: rgba(93, 240, 170, 0.1);
+      --warn: #e6ff77;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+      background:
+        radial-gradient(circle at top left, rgba(93, 240, 170, 0.08), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(80, 220, 160, 0.06), transparent 26%),
+        linear-gradient(180deg, #040b08 0%, #07110d 46%, #0a1411 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(93, 240, 170, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(93, 240, 170, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+      opacity: 0.55;
+    }
+
+    .page {
+      width: min(100% - 32px, 1560px);
+      margin: 0 auto;
+      padding: 28px 0 52px;
+    }
+
+    .hero,
+    .panel,
+    .chat-shell {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .hero::before,
+    .panel::before,
+    .chat-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0.64;
+    }
+
+    .hero {
+      margin-bottom: 20px;
+      padding: 26px 28px 30px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(8, 20, 15, 0.88);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(93, 240, 170, 0.78);
+    }
+
+    h1 {
+      max-width: 1080px;
+      margin: 0;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .hero p {
+      max-width: 1080px;
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) 380px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .panel,
+    .chat-shell {
+      padding: 18px;
+    }
+
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin: 0 2px 14px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .section-title span {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      text-align: right;
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-strong);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label {
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .chat-input textarea {
+      width: 100%;
+      border: 1px solid rgba(93, 240, 170, 0.12);
+      border-radius: 14px;
+      padding: 11px 12px;
+      background: rgba(7, 14, 11, 0.98);
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+
+    .field input {
+      min-height: 44px;
+    }
+
+    .field input:focus,
+    .chat-input textarea:focus {
+      border-color: var(--line-strong);
+      box-shadow: 0 0 0 3px rgba(93, 240, 170, 0.1);
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: end;
+      gap: 10px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 110px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0 18px;
+      color: var(--text);
+      font: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(10, 21, 16, 0.96);
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .button.primary {
+      color: #031109;
+      background: linear-gradient(180deg, #6dffb7, #3ed88f);
+      border-color: rgba(109, 255, 183, 0.7);
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      border-color: var(--line-strong);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.34);
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(8, 18, 13, 0.92);
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .code-shell {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: #020605;
+    }
+
+    .code-shell pre {
+      margin: 0;
+      padding: 16px 18px;
+      color: #d8ffe9;
+      font-size: 12px;
+      line-height: 1.75;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .table-shell {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--panel-strong);
+    }
+
+    table {
+      width: 100%;
+      min-width: 980px;
+      border-collapse: collapse;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    thead {
+      background: rgba(93, 240, 170, 0.06);
+    }
+
+    th,
+    td {
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(93, 240, 170, 0.08);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--accent);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    tbody tr:hover {
+      background: rgba(93, 240, 170, 0.04);
+    }
+
+    .empty {
+      padding: 36px 18px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .chat-shell {
+      position: sticky;
+      top: 20px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 760px;
+    }
+
+    .chat-log {
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .chat-bubble {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(8, 15, 13, 0.96);
+    }
+
+    .chat-bubble.assistant {
+      background:
+        linear-gradient(180deg, rgba(93, 240, 170, 0.08), transparent 46%),
+        rgba(8, 15, 13, 0.98);
+    }
+
+    .chat-role {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .chat-bubble p {
+      margin: 0;
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .chat-summary {
+      padding: 14px;
+      border: 1px solid rgba(230, 255, 119, 0.16);
+      border-radius: 18px;
+      background: rgba(230, 255, 119, 0.05);
+      color: #d9ebb3;
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .chat-input {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .chat-input textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    @media (max-width: 1260px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .chat-shell {
+        position: static;
+        min-height: 560px;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .search-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .page { width: min(100% - 18px, 1560px); padding-top: 18px; }
+      .hero, .panel, .chat-shell { border-radius: 18px; }
+      .hero { padding: 22px 18px 24px; }
+      .panel, .chat-shell { padding: 16px; }
+      .section-title { display: block; }
+      .section-title span { display: block; margin-top: 8px; text-align: left; }
+      .search-form { grid-template-columns: 1fr; }
+      .form-actions { align-items: stretch; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="page">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="eyebrow">CMDB Operator Console</div>
+      <h1 id="page-title">Search PostgreSQL Inventory, Inspect The Exact Pandas Trace, And Derive Views Through Guided Chat.</h1>
+      <p>The page now follows a darker engineering-control tone inspired by terminal-heavy product surfaces: low-noise chrome, bright telemetry accents, visible query steps, and a right-side assistant pane that feels like an embedded operator console instead of a generic chatbot.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="stack">
+        <section class="panel" aria-label="CMDB filters">
+          <div class="section-title">
+            <h2>Search Fields</h2>
+            <span>[[ count ]] / [[ total ]] rows loaded | metadata: [[ metadataSource ]] | data: [[ dataSource ]]</span>
+          </div>
+
+          <form class="search-form" @submit.prevent="submitSearch">
+            <div v-for="field in fields" :key="field.name" class="field">
+              <label :for="field.name">[[ field.label ]]</label>
+              <input
+                :id="field.name"
+                v-model.trim="filters[field.name]"
+                :placeholder="field.placeholder"
+                type="search"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="form-actions">
+              <button class="button primary" type="submit">Search</button>
+              <button class="button" type="button" @click="resetFilters">Reset</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel" aria-label="Pandas query">
+          <div class="section-title">
+            <h2>Pandas Query</h2>
+            <span>실제 필터 흐름과 assistant plan 결과를 그대로 노출합니다.</span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-pill">Columns: [[ columns.length ]]</span>
+            <span class="meta-pill">Rows Loaded: [[ count ]]</span>
+          </div>
+          <div class="code-shell" style="margin-top: 12px;">
+            <pre>[[ queryText ]]</pre>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="CMDB result">
+          <div class="section-title">
+            <h2>DataFrame Result</h2>
+            <span>초기 상태는 컬럼 헤더만 유지하고, 조회 이후에만 행이 채워집니다.</span>
+          </div>
+
+          <div class="table-shell" v-if="columns.length">
+            <table>
+              <thead>
+                <tr>
+                  <th v-for="column in columns" :key="column">[[ column ]]</th>
+                </tr>
+              </thead>
+              <tbody v-if="rows.length">
+                <tr v-for="(row, rowIndex) in rows" :key="row.asset_id || rowIndex">
+                  <td v-for="column in columns" :key="column">[[ row[column] ?? '' ]]</td>
+                </tr>
+              </tbody>
+            </table>
+            <div v-if="!rows.length" class="empty">No rows loaded yet. The console is primed with schema only. Run a filter or ask the assistant to derive an operational slice.</div>
+          </div>
+          <div v-else class="empty">No CMDB columns available.</div>
+        </section>
+      </div>
+
+      <aside class="chat-shell" aria-label="CMDB copilot">
+        <div class="section-title">
+          <h2>Copilot Window</h2>
+          <span>Safe plan generation only. No arbitrary code execution.</span>
+        </div>
+
+        <div class="chat-log">
+          <div class="chat-summary">
+            Examples: "count by service", "environment is PRD and show columns hostname ip owner", "latest Ubuntu servers", "status active sort by last_checked descending".
+          </div>
+
+          <article v-for="(entry, index) in chatLog" :key="index" class="chat-bubble" :class="entry.role">
+            <span class="chat-role">[[ entry.role ]]</span>
+            <p>[[ entry.message ]]</p>
+            <p v-if="entry.summary" style="margin-top: 10px; color: var(--muted);">[[ entry.summary ]]</p>
+          </article>
+        </div>
+
+        <form class="chat-input" @submit.prevent="submitChat">
+          <textarea
+            v-model.trim="chatMessage"
+            placeholder="Ask for filtered slices, grouped counts, sort orders, or selected columns."
+          ></textarea>
+          <button class="button primary" type="submit">Run Analysis</button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    window.__CMDB_CONFIG__ = {
+      fields: {{ fields | tojson }},
+      basePath: {{ base_path | tojson }},
+      initialCount: {{ count | tojson }},
+      initialTotal: {{ total | tojson }},
+      initialColumns: {{ columns | tojson }},
+      initialRecords: {{ initial_records | tojson }},
+      metadataSource: {{ metadata_source | tojson }}
+    };
+  </script>
+  <script src="{{ base_path }}/static/vendor/vue/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      delimiters: ["[[", "]]"],
+      data() {
+        const fieldNames = Object.fromEntries(
+          window.__CMDB_CONFIG__.fields.map((field) => [field.name, ""])
+        );
+
+        return {
+          fields: window.__CMDB_CONFIG__.fields,
+          filters: fieldNames,
+          columns: window.__CMDB_CONFIG__.initialColumns,
+          rows: window.__CMDB_CONFIG__.initialRecords,
+          count: window.__CMDB_CONFIG__.initialCount,
+          total: window.__CMDB_CONFIG__.initialTotal,
+          metadataSource: window.__CMDB_CONFIG__.metadataSource,
+          dataSource: "not-loaded",
+          queryText: "df = source_df.copy()",
+          chatMessage: "",
+          chatLog: [
+            {
+              role: "assistant",
+              message: "I can filter, group, sort, and project CMDB data after the dataset is loaded into pandas.",
+              summary: "Every response updates the visible pandas trace so operators can see the exact transformation path."
+            }
+          ]
+        };
+      },
+      methods: {
+        async submitSearch() {
+          const params = new URLSearchParams();
+          Object.entries(this.filters).forEach(([key, value]) => {
+            if (value) {
+              params.set(key, value);
+            }
+          });
+
+          const apiBase = `${window.__CMDB_CONFIG__.basePath}/api/search`;
+          const url = params.toString() ? `${apiBase}?${params.toString()}` : apiBase;
+          const response = await fetch(url);
+          const payload = await response.json();
+
+          this.columns = payload.columns || [];
+          this.rows = payload.records || [];
+          this.count = payload.count || 0;
+          this.total = payload.total || 0;
+          this.queryText = payload.query_text || "df = source_df.copy()";
+          this.dataSource = payload.data_source || "unknown";
+        },
+        async resetFilters() {
+          Object.keys(this.filters).forEach((key) => {
+            this.filters[key] = "";
+          });
+          this.rows = [];
+          this.count = 0;
+          this.total = 0;
+          this.queryText = "df = source_df.copy()";
+          this.dataSource = "not-loaded";
+        },
+        async submitChat() {
+          if (!this.chatMessage) {
+            return;
+          }
+
+          const message = this.chatMessage;
+          this.chatLog.push({ role: "user", message, summary: "" });
+          this.chatMessage = "";
+
+          const response = await fetch(`${window.__CMDB_CONFIG__.basePath}/api/chat`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message })
+          });
+          const payload = await response.json();
+
+          this.columns = payload.columns || [];
+          this.rows = payload.records || [];
+          this.count = payload.count || 0;
+          this.total = payload.total || 0;
+          this.queryText = payload.query_text || "df = source_df.copy()";
+          this.dataSource = payload.data_source || "unknown";
+
+          this.chatLog.push({
+            role: "assistant",
+            message: "Applied assistant request to the CMDB dataframe.",
+            summary: payload.summary || "Completed analysis."
+          });
+        }
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>

@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portal Home</title>
+  <style>
+    :root {
+      --bg: #071018;
+      --bg-soft: #0d1722;
+      --panel: rgba(10, 18, 29, 0.72);
+      --panel-strong: rgba(8, 14, 24, 0.9);
+      --panel-solid: #0b1320;
+      --line: rgba(153, 197, 255, 0.14);
+      --line-strong: rgba(153, 197, 255, 0.3);
+      --text: #eef4ff;
+      --muted: #91a5c2;
+      --accent: #9e7bff;
+      --accent-2: #4bd6c2;
+      --accent-3: #ff9b72;
+      --shadow: 0 30px 80px rgba(2, 6, 13, 0.45);
+      --radius-xl: 34px;
+      --radius-lg: 24px;
+      --radius-md: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: dark; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: "Segoe UI Variable Display", "Aptos", "Trebuchet MS", sans-serif;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(158, 123, 255, 0.26), transparent 26%),
+        radial-gradient(circle at 82% 14%, rgba(75, 214, 194, 0.2), transparent 22%),
+        radial-gradient(circle at 72% 76%, rgba(255, 155, 114, 0.14), transparent 26%),
+        linear-gradient(180deg, #071018 0%, #09121c 46%, #0b1623 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.18));
+    }
+
+    .page {
+      width: min(100% - 40px, 1440px);
+      margin: 0 auto;
+      padding: 28px 0 60px;
+    }
+
+    .hero-shell {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(158, 123, 255, 0.13), transparent 36%),
+        linear-gradient(215deg, rgba(75, 214, 194, 0.09), transparent 42%),
+        rgba(8, 14, 24, 0.82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.12), transparent 26%),
+        linear-gradient(120deg, transparent 0 52%, rgba(255, 255, 255, 0.03) 52%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 22px;
+      padding: 28px;
+    }
+
+    .hero-copy {
+      padding: 10px 4px 8px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 8px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      color: #d9d2ff;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 18px rgba(158, 123, 255, 0.6);
+    }
+
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(42px, 7vw, 86px);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+    }
+
+    .lead {
+      max-width: 680px;
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .action-chip,
+    .ghost-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .action-chip {
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: linear-gradient(135deg, rgba(158, 123, 255, 0.26), rgba(75, 214, 194, 0.18));
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .ghost-chip {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: #d4e0f5;
+    }
+
+    .action-chip:hover,
+    .ghost-chip:hover,
+    .feature-card:hover,
+    .stack-card:hover,
+    .note-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .hero-panel {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+
+    .signal-card,
+    .surface,
+    .feature-card,
+    .stack-card,
+    .note-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .signal-card {
+      padding: 18px 18px 16px;
+      background:
+        radial-gradient(circle at top right, rgba(158, 123, 255, 0.16), transparent 34%),
+        rgba(10, 18, 29, 0.8);
+    }
+
+    .panel-label,
+    .stat-label,
+    .card-tag {
+      color: #c7d5ec;
+      font-family: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .signal-title {
+      margin: 16px 0 8px;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing: -0.05em;
+    }
+
+    .signal-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .signal-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .signal-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      color: #d8e3f5;
+      font-size: 13px;
+    }
+
+    .signal-line span:last-child {
+      color: var(--accent-2);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .stat-card {
+      padding: 16px 18px 18px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(14px);
+    }
+
+    .stat-value {
+      margin-top: 14px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+    }
+
+    .stat-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .surface {
+      margin-top: 18px;
+      padding: 22px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.025), transparent 18%),
+        rgba(8, 14, 24, 0.8);
+    }
+
+    .surface-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .surface-head h2 {
+      margin: 6px 0 0;
+      font-size: clamp(28px, 4vw, 42px);
+      letter-spacing: -0.05em;
+    }
+
+    .surface-head p {
+      max-width: 640px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .feature-card {
+      min-height: 100%;
+      padding: 22px;
+      background:
+        linear-gradient(135deg, rgba(158, 123, 255, 0.14), transparent 42%),
+        radial-gradient(circle at bottom right, rgba(75, 214, 194, 0.14), transparent 26%),
+        rgba(10, 18, 29, 0.88);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .feature-card:hover,
+    .stack-card:hover,
+    .note-card:hover {
+      border-color: var(--line-strong);
+    }
+
+    .feature-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+
+    .feature-head h3 {
+      margin: 10px 0 0;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.02;
+      letter-spacing: -0.05em;
+    }
+
+    .feature-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .feature-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .meta-box {
+      padding: 14px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .meta-box strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .meta-box span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .feature-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding: 14px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      color: var(--text);
+      text-decoration: none;
+      background: linear-gradient(135deg, rgba(158, 123, 255, 0.22), rgba(255, 155, 114, 0.14));
+    }
+
+    .stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stack-card {
+      padding: 18px;
+      background: rgba(9, 15, 24, 0.88);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .stack-card h3 {
+      margin: 10px 0 8px;
+      font-size: 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .stack-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .stack-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 18px;
+      color: #dde7f9;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .stack-foot a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .note-card {
+      padding: 18px;
+      background: rgba(9, 15, 24, 0.78);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .note-card strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .note-card p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .empty-state {
+      padding: 22px;
+      border: 1px dashed rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid,
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row,
+      .notes-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100% - 20px, 1440px);
+        padding-top: 18px;
+      }
+
+      .hero-grid,
+      .surface {
+        padding: 18px;
+      }
+
+      .hero-shell,
+      .surface,
+      .signal-card,
+      .feature-card,
+      .stack-card,
+      .note-card {
+        border-radius: 22px;
+      }
+
+      .stats-row,
+      .notes-grid,
+      .feature-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .surface-head,
+      .feature-head,
+      .stack-foot {
+        display: block;
+      }
+
+      .surface-head p,
+      .stack-foot a {
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main id="app" class="page">
+    <section class="hero-shell" aria-labelledby="page-title">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Portal Command Layer</div>
+          <h1 id="page-title">AIOps Control Surface for Infra Delivery</h1>
+          <p class="lead">
+            Service entry points, data exploration surfaces, and agent workflows now share one operating canvas.
+            Prefix-aware routing stays intact while the landing experience gains clearer hierarchy and stronger rhythm.
+          </p>
+
+          <div class="hero-actions">
+            <a class="action-chip" :href="featureItem ? resolveHref(featureItem.href) : `${basePath}/api/health`">
+              Primary surface
+            </a>
+            <a class="ghost-chip" :href="`${basePath}/api/health`">Health endpoint</a>
+          </div>
+
+          <div class="stats-row" aria-label="Portal metrics">
+            <article class="stat-card">
+              <div class="stat-label">Active surfaces</div>
+              <div class="stat-value">[[ items.length ]]</div>
+              <div class="stat-note">Current number of service entry cards exposed by the portal.</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Canonical route</div>
+              <div class="stat-value">/portal</div>
+              <div class="stat-note">Primary entry route that preserves the proxy prefix.</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Data console</div>
+              <div class="stat-value">/cmdb</div>
+              <div class="stat-note">Infrastructure inventory surface for search and trace work.</div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-label">Agent lane</div>
+              <div class="stat-value">/graph-agents</div>
+              <div class="stat-note">LangGraph-oriented HTTP agent boundary.</div>
+            </article>
+          </div>
+        </div>
+
+        <aside class="hero-panel" aria-label="Portal summary">
+          <article class="signal-card">
+            <div class="panel-label">Operational signal</div>
+            <div class="signal-title">Live links, local runtime, no CDN.</div>
+            <p class="signal-copy">
+              This portal is built for closed-network delivery, so the Vue runtime and static assets are served locally.
+            </p>
+            <div class="signal-list">
+              <div class="signal-line">
+                <span>Runtime mode</span>
+                <span>FastAPI + Jinja + Vue</span>
+              </div>
+              <div class="signal-line">
+                <span>Visual posture</span>
+                <span>Aurora dashboard</span>
+              </div>
+              <div class="signal-line">
+                <span>Primary intent</span>
+                <span>Entry + coordination</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="signal-card">
+            <div class="panel-label">Delivery note</div>
+            <div class="signal-title">Quick access should feel curated, not crowded.</div>
+            <p class="signal-copy">
+              One critical destination is elevated as the focal point, while the rest sit in comparable panels for faster scanning.
+            </p>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section class="surface" aria-label="Portal navigation surface">
+      <div class="surface-head">
+        <div>
+          <div class="panel-label">Navigation surface</div>
+          <h2>Launch the right workflow fast.</h2>
+        </div>
+        <p>
+          The layout borrows the wide spacing, oversized editorial headline, and layered panel language from the Cohere reference,
+          then adapts it to the portal's live operational content and navigation structure.
+        </p>
+      </div>
+
+      <div v-if="featureItem" class="content-grid">
+        <article class="feature-card">
+          <div class="feature-head">
+            <div>
+              <div class="card-tag">[[ featureItem.tag ]] / featured surface</div>
+              <h3>[[ featureItem.title ]]</h3>
+            </div>
+            <div class="card-tag">01</div>
+          </div>
+          <p class="feature-copy">[[ featureItem.description ]]</p>
+
+          <div class="feature-meta">
+            <div class="meta-box">
+              <div class="panel-label">Destination</div>
+              <strong>[[ surfaceType(featureItem.href) ]]</strong>
+              <span>Expose the link type so operators can identify the destination immediately.</span>
+            </div>
+            <div class="meta-box">
+              <div class="panel-label">Footer cue</div>
+              <strong>[[ featureItem.footer ]]</strong>
+              <span>Keep the action phrase visible instead of collapsing it into a generic button label.</span>
+            </div>
+          </div>
+
+          <a
+            class="feature-link"
+            :href="resolveHref(featureItem.href)"
+            :target="isExternal(featureItem.href) ? '_blank' : null"
+            :rel="isExternal(featureItem.href) ? 'noopener noreferrer' : null"
+          >
+            Open featured destination
+          </a>
+        </article>
+
+        <div class="stack">
+          <article
+            v-for="(item, index) in secondaryItems"
+            :key="item.title"
+            class="stack-card"
+          >
+            <div class="card-tag">[[ item.tag ]] / 0[[ index + 2 ]]</div>
+            <h3>[[ item.title ]]</h3>
+            <p>[[ item.description ]]</p>
+            <div class="stack-foot">
+              <span>[[ item.footer ]]</span>
+              <a
+                :href="resolveHref(item.href)"
+                :target="isExternal(item.href) ? '_blank' : null"
+                :rel="isExternal(item.href) ? 'noopener noreferrer' : null"
+              >
+                Open
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div v-else class="empty-state">
+        Navigation items are not loaded yet.
+      </div>
+
+      <div class="notes-grid">
+        <article class="note-card">
+          <div class="panel-label">Portal</div>
+          <strong>Prefix-aware home</strong>
+          <p>The `/portal` entry experience stays intact while the first screen shifts to a more modern dashboard language.</p>
+        </article>
+        <article class="note-card">
+          <div class="panel-label">CMDB</div>
+          <strong>Dense data workflow</strong>
+          <p>It remains a clearly separated follow-on surface for search results, pandas trace steps, and language-assisted workflows.</p>
+        </article>
+        <article class="note-card">
+          <div class="panel-label">Graph Agents</div>
+          <strong>Agent orchestration lane</strong>
+          <p>The composition makes it clearer that the LangGraph workspace lives as an independent service lane.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window.__PORTAL_CONFIG__ = {
+      basePath: {{ base_path | tojson }}
+    };
+  </script>
+  <script src="{{ base_path }}/static/vendor/vue/vue.global.prod.js"></script>
+  <script>
+    const { createApp } = Vue;
+
+    createApp({
+      delimiters: ["[[", "]]"],
+      data() {
+        return {
+          items: [],
+          basePath: window.__PORTAL_CONFIG__.basePath
+        };
+      },
+      computed: {
+        featureItem() {
+          if (!this.items.length) {
+            return null;
+          }
+
+          return this.items.find((item) => item.is_button) || this.items[0];
+        },
+        secondaryItems() {
+          if (!this.featureItem) {
+            return [];
+          }
+
+          return this.items.filter((item) => item.title !== this.featureItem.title).slice(0, 4);
+        }
+      },
+      methods: {
+        resolveHref(href) {
+          return href;
+        },
+        isExternal(href) {
+          return href.startsWith("http") || href.startsWith("file:");
+        },
+        surfaceType(href) {
+          if (href.startsWith("file:")) {
+            return "Local executable";
+          }
+
+          if (href.startsWith("http")) {
+            return "External web surface";
+          }
+
+          return "Internal service route";
+        }
+      },
+      async mounted() {
+        const response = await fetch(`${this.basePath}/api/navigation`);
+        const payload = await response.json();
+        this.items = payload.items || [];
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>

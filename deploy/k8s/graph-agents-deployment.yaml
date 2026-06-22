@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: graph-agents
+  namespace: webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: graph-agents
+  template:
+    metadata:
+      labels:
+        app: graph-agents
+    spec:
+      containers:
+        - name: graph-agents
+          image: your-registry/webapp-graph-agents:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8040
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8040
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8040
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
